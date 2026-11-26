@@ -251,8 +251,8 @@ onMounted(() => {
     draggable: '.drag-li', // 可拖拽元素
     handle: '.drag-area', // 拖拽把手：只有点这个区域才能拖动（和你页面里drag-area对应）
     // 禁止在输入框、按钮上触发拖拽（非常重要，不然输入的时候会拖列表）
-    filter: 'input, textarea, button, .el-input',
-    preventOnFilter: true,
+    // filter: 'input, textarea, button, .el-input',
+    // preventOnFilter: true,
     ghostClass: 'sort-ghost', // 拖拽占位样式class
     onEnd(evt) {
       const { oldIndex, newIndex } = evt
