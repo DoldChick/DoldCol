@@ -6,38 +6,30 @@
       </div>
       <div id="tool">
         <div id="adddiv" class="topdiv" v-on:click="addCol()">
-          <svg-icon icon-class="add" class="icon"></svg-icon>
+          <el-icon icon-class="add">
+            <CirclePlus />
+          </el-icon>
         </div>
-        <div class="topdiv">
-          <a href="options.html" target="_blank" style="width: 100%">
-            <svg-icon icon-class="setting" class="icon"></svg-icon>
+        <div id="settingdiv" class="topdiv">
+          <a href="options.html" target="_blank">
+            <el-icon icon-class="setting">
+              <Setting />
+            </el-icon>
           </a>
         </div>
       </div>
     </div>
     <div class="tablediv">
       <el-row v-for="col in colNum" :key="col">
-        <el-col v-for="row in rowNumInCol(col - 1)" v-bind:key="row">
-          <div @click="aclick(collectList[colListindex(col, row)].url)">
-            <div class="adiv">
-              <div class="icondiv">
-                <img
-                  v-lazy="
-                    favIconUrlCom(
-                      collectList[colListindex(col, row)].favIconUrl
-                    )
-                  "
-                  :key="
-                    favIconUrlCom(
-                      collectList[colListindex(col, row)].favIconUrl
-                    )
-                  "
-                  class="icon"
-                />
-              </div>
-              <div class="title">
-                {{ collectList[colListindex(col, row)].name }}
-              </div>
+        <el-col v-for="row in lengthOfCol(col - 1)" :key="colListindex(col, row)">
+          <div class="adiv" @click="aclick(collectList[colListindex(col, row)]?.url)">
+            <div class="icondiv">
+              <img v-lazy="favIconUrlCom(
+                collectList[colListindex(col, row)]?.favIconUrl
+              )" class="icon" />
+            </div>
+            <div class="title">
+              {{ collectList[colListindex(col, row)]?.name }}
             </div>
           </div>
         </el-col>
@@ -46,157 +38,169 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "popupDiv",
-  data: () => {
-    return {
-      collectList: [],
-      rowNum: 2,
-      result: 1,
-    };
-  },
-  computed: {
-    //获取collectList在rowNum条件下的行数
-    colNum() {
-      if (this.collectList != null) {
-        // console.log(
-        //   JSON.stringify(parseInt(this.collectList.length / this.rowNum) + 1)
-        // );
-        return parseInt(this.collectList.length / this.rowNum) + 1;
-      } else {
-        return 1;
-      }
-    },
-  },
-  created() {
-    //初始化collectList
-    this.getCol();
-    //初始化rowNum
-    this.getrowNum();
-  },
-  methods: {
-    //接收父级信号
-    parentMsg(msg) {
-      this.getCol();
-      this.getrowNum();
-    },
-    //获取行数对应的列数（最后一行返回不足一行的长度值）
-    rowNumInCol(col) {
-      var num = col * this.rowNum;
-      if (this.collectList == null) {
-        return 0;
-      }
-      // console.log(this.collectList.length);
-      // console.log(num);
-      // console.log(this.rowNum);
-      // console.log(
-      //   "this.collectList.length - num:" + (this.collectList.length - num)
-      // );
-      if (num + this.rowNum > this.collectList.length) {
-        return this.collectList.length - num;
-      } else {
-        return this.rowNum;
-      }
-    },
-    //根据行数和列数获得对应collectList的下标
-    colListindex(col, row) {
-      // console.log(
-      //   "(col - 1) * this.rowNum + row:" + ((col - 1) * this.rowNum + row)
-      // );
-      return (col - 1) * this.rowNum + row - 1;
-    },
-    //假如网站图标链接为空，则返回预设图标
-    favIconUrlCom(favIconUrl) {
-      // console.log("favIconUrl:" + JSON.stringify(favIconUrl));
-      if (favIconUrl != "undefined" && favIconUrl != "" && favIconUrl != null) {
-        return favIconUrl;
-      } else {
-        var iconurl = chrome.runtime.getURL(
-          "../../assets/icons/svg/webIconDefault.svg"
-        );
-        return iconurl;
-      }
-    },
-    //把当前界面收藏的按钮
-    addCol() {
-      chrome.tabs.getSelected(null, (tab) => {
-        var url = tab.url;
-        var name = tab.title;
-        var favIconUrl = tab.favIconUrl;
-        //是新标签页就不添加
-        if (
-          url == "chrome://newtab/" ||
-          url.indexOf("ledcgngcacbolnhkhbkhhiomddkjclfn") != -1
-        ) {
-          return;
-        }
-        var len =
-          this.collectList != null ? parseInt(this.collectList.length) : 0;
-        // console.log('collectList:\n' + collectList);
-        var maxnum = -1;
-        //遍历查看是否已收藏，且计算出最大id
-        for (var i = 0; i < len; i++) {
-          var temp = this.collectList[i];
-          if (temp.url == url) {
-            console.log("当前页面已在收藏列表里!URL:" + url);
-            return;
-          }
-          var id = parseInt(temp.id);
-          if (maxnum < id) {
-            maxnum = id;
-          }
-        }
-        this.collectList.push({
-          id: maxnum + 1,
-          url: url,
-          name: name,
-          favIconUrl: favIconUrl,
-        });
-        console.log(this.collectList);
-        //存储
-        chrome.storage.local.set(
-          { collects: JSON.stringify(this.collectList) },
-          () => {
-            console.log("collectList:" + JSON.stringify(this.collectList));
-            console.log("collectList 保存成功！");
-          }
-        );
-      });
-    },
-    //从存储中获取网址列表
-    getCol() {
-      chrome.storage.local.get(["collects"], (result) => {
-        // console.log(JSON.stringify(result));
-        if (result["collects"] != null) {
-          this.collectList = JSON.parse(result["collects"]);
-        }
-        // this.result = this.collectList;
-        // console.log("get successed!");
-        // console.log(this.collectList);
-      });
-    },
-    //从存储中获取rowNum
-    getrowNum() {
-      chrome.storage.local.get(["rowNum"], (result) => {
-        if (result.rowNum != null) {
-          this.rowNum = JSON.parse(result.rowNum);
-        }
-        // console.log("读取rowNum");
-      });
-    },
-    aclick(url) {
-      // console.log(url);
-      chrome.tabs.getSelected(null, (tab) => {
-        // console.log("tab:" + JSON.stringify(tab));
-        chrome.tabs.create({ url });
-        if (tab.url == null || tab.url == "chrome://newtab/") {
-          chrome.tabs.remove(tab.id);
-        }
-      });
-    },
-  },
+<script setup>
+import { ref, computed, defineExpose } from "vue";
+
+/**
+ * 收藏列表
+ */
+const collectList = ref([]);
+/**
+ * 列数
+ */
+const rowNum = ref(2);
+
+/**
+ * 获取collectList在rowNum条件下的行数
+ * @returns {number} 行数
+ */
+const colNum = computed(() => {
+  if (!collectList.value) return 1;
+  return Math.floor(collectList.value.length / rowNum.value) + 1;
+});
+// 方法
+
+//接收父级信号
+const parentMsg = (msg) => {
+  console.log("popupdiv收到父级信号:" + msg);
+  refleshPage();
 };
+
+/**
+ * 根据行数获取该行的长度（最后一行返回不足一行的长度值）
+ * @param {number} index - 行数
+ * @returns {number} 该行的长度
+ */
+const lengthOfCol = (index) => {
+  var num = index * rowNum.value;
+  if (collectList.value == null) return 0;
+  if (num + rowNum.value > collectList.value.length) {
+    return collectList.value.length - num;
+  } else {
+    return rowNum.value;
+  }
+};
+/**
+ * 根据行数和列数获得对应collectList的下标
+ * @param {number} col - 行数
+ * @param {number} row - 列数
+ * @returns {number} 对应的下标
+ */
+const colListindex = (col, row) => {
+  return (col - 1) * rowNum.value + (row - 1);
+};
+/**
+ * 假如网站图标链接为空，则返回预设图标
+ * @param {string} favIconUrl - 网站图标链接
+ * @returns {string} 返回图标链接
+ */
+const favIconUrlCom = (favIconUrl) => {
+  if (favIconUrl != "undefined" && favIconUrl != "" && favIconUrl != null && favIconUrl != "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7") {
+    console.log("favIconUrl:" + favIconUrl);
+    return favIconUrl;
+  } else {
+    var iconurl = window.chrome.runtime.getURL(
+      "../../assets/icons/svg/webIconDefault.svg"
+    );
+    return iconurl;
+  }
+};
+/**
+ * 添加收藏
+ * @returns {void}
+ */
+const addCol = async () => {
+  const [tab] = await window.chrome.tabs.query({ active: true, currentWindow: true });
+  var url = tab.url;
+  var name = tab.title;
+  var favIconUrl = tab.favIconUrl;
+  //是新标签页就不添加
+  if (
+    url == "chrome://newtab/" ||
+    url.indexOf("ledcgngcacbolnhkhbkhhiomddkjclfn") != -1
+  ) {
+    return;
+  }
+  /**
+   * maxid - 用于获取collectList中最大的id值
+   */
+  var maxId = -1;
+  // 如果collectList不为空，判断链接已存在
+  if (collectList.value != null) {
+    if (collectList.value.find((item) => item.url === url)) {
+      console.log("当前页面已在收藏列表里!URL:" + url);
+      return;
+    }
+    maxId = Math.max(...collectList.value.map((item) => parseInt(item.id)));
+  }
+  collectList.value.push({
+    id: maxId + 1,
+    url: url,
+    name: name,
+    favIconUrl: favIconUrl,
+    dealTime: new Date().getTime(),
+  });
+  console.log(collectList.value);
+  //存储
+  window.chrome.storage.local.set(
+    { collects: JSON.stringify(collectList.value) },
+    () => {
+      console.log("collectList:" + JSON.stringify(collectList.value));
+      console.log("collectList 保存成功！");
+    }
+  );
+};
+/**
+ * 从存储中获取网址列表
+ * @returns {void}
+ */
+const getCol = () => {
+  window.chrome.storage.local.get(["collects"], (result) => {
+    if (result["collects"] != null) {
+      collectList.value = JSON.parse(result["collects"]);
+    }
+  });
+};
+/**
+ * 从存储中获取行数
+ * @returns {void}
+ */
+const getrowNum = () => {
+  window.chrome.storage.local.get(["rowNum"], (result) => {
+    if (result.rowNum != null) {
+      rowNum.value = JSON.parse(result.rowNum);
+      console.log("rowNum:" + rowNum.value);
+    }
+  });
+};
+/**
+ * 刷新页面
+ * @returns {void}
+ */
+const refleshPage = () => {
+  getCol();
+  getrowNum();
+};
+/**
+ * 点击收藏项，打开对应网址
+ * @param {string} url - 要打开的网址
+ * @returns {void}
+ */
+const aclick = async (url) => {
+  const [tab] = await window.chrome.tabs.query({ active: true, currentWindow: true });
+  window.chrome.tabs.create({ url });
+  if (tab.url == null || tab.url == "chrome://newtab/") {
+    window.chrome.tabs.remove(tab.id);
+  }
+};
+
+defineExpose({
+  parentMsg
+})
+
+//初始化
+getCol();
+getrowNum();
 </script>
 
 <style>
@@ -209,6 +213,7 @@ export default {
   background-color: rgb(242, 243, 245);
   margin: 0%;
 }
+
 #top {
   height: 30px;
   width: 100%;
@@ -220,9 +225,21 @@ export default {
   height: 30px;
   float: left;
   display: flex;
+  font-size: 26px;
+  align-items: center;
+  color: #4ba557;
 }
+
 .topdiv :hover {
   cursor: pointer;
+  color: #52e966;
+}
+
+.topdiv a {
+  height: 100%;
+  width: 100%;
+  color: #4ba557;
+  display: contents
 }
 
 #tool {
@@ -257,11 +274,12 @@ img {
 }
 
 .tablediv .el-row {
-  width: fit-content;
+  width: max-content;
   display: flex;
 }
+
 .tablediv .el-col {
-  width: fit-content;
+  display: contents;
   padding: 1px;
 }
 
@@ -280,6 +298,7 @@ a:hover,
 
 .adiv {
   width: 100px;
+  height: fit-content;
   word-wrap: break-word;
   color: black;
   border-radius: 100px;

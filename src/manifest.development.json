@@ -1,25 +1,31 @@
 {
-    "manifest_version": 2,
+    "manifest_version": 3,
     "name": "老机导航",
     "description": "老机自己的导航插件",
-    "version": "1.1.0",
+    "version": "1.1.2",
     "icons": {
         "16": "assets/logo.png",
         "48": "assets/logo.png",
         "128": "assets/logo.png"
     },
-    "options_page": "options.html",
-    "browser_action": {
+    "options_ui": {
+        "page": "options.html"
+    },
+    "action": {
         "default_icon": "assets/logo.png",
         "default_popup": "popup.html"
     },
-    "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
+    "host_permissions": [
+        "<all_urls>"
+    ],
     "permissions": [
         "activeTab",
         "tabs",
         "cookies",
         "notifications",
-        "storage",
-        "<all_urls>"
-    ]
+        "storage"
+    ],
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self';"
+    }
 }

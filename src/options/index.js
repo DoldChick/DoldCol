@@ -1,26 +1,25 @@
-import Vue from "vue";
+import { createApp } from "vue";
 import AppComponent from "./App/App.vue";
 
-import ElementUI from 'element-ui';
+import ElementPLUS from 'element-plus';
+import 'element-plus/dist/index.css'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import router from '../router';
-
 import VueLazyload from 'vue-lazyload';
-Vue.use(VueLazyload)
-
-import FileSaver from 'file-saver';
-
 import '../assets/icons'
 
-Vue.config.devtools = true;
+const app = createApp(AppComponent);
 
-Vue.use(ElementUI)
+// import FileSaver from 'file-saver';
 
-Vue.component("app-component", AppComponent);
+app.config.devtools = true;
 
-new Vue({
-  el: "#app",
-  router,
-  render: createElement => {
-    return createElement(AppComponent);
-  }
-});
+app.use(ElementPLUS)
+app.use(router)
+app.use(VueLazyload)
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component)
+}
+
+app.component("app-component", AppComponent);
+app.mount("#app");

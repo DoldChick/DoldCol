@@ -47,9 +47,12 @@ const plugins =
     ].concat(copyFiles);
 
 module.exports = {
+  runtimeCompiler: false,
+  productionSourceMap: false,
   pages: pagesObj,
   configureWebpack: {
-    plugins: [CopyWebpackPlugin(plugins)]
+    devtool: false,
+    plugins: [new CopyWebpackPlugin({ patterns: plugins })]
   },
   //配置代理
   devServer: {},

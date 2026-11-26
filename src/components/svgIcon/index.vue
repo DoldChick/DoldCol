@@ -1,5 +1,5 @@
 <template>
-  <svg :class="svgClass" aria-hidden="true" v-on="$listeners">
+  <svg :class="svgClass" aria-hidden="true">
     <use :xlink:href="iconName" />
   </svg>
 </template>
@@ -31,6 +31,5 @@ export default {
   },
 };
 </script>
- 
-<style scoped>
-</style>
+
+<style scoped></style>

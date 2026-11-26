@@ -4,12 +4,8 @@
       <h3>欢迎使用 老机de收藏</h3>
     </div>
     <!-- 消息提示控件 -->
-    <input
-      id="isSuccess"
-      v-model="isSuccess"
-      @blur="inputMessage()"
-      style="width: 0px; height: 0px; opacity: 0; padding: 0px; border: 0px"
-    />
+    <input id="isSuccess" v-model="isSuccess" @blur="inputMessage()"
+      style="width: 0px; height: 0px; opacity: 0; padding: 0px; border: 0px" />
     <!-- <div class="box-class1">
       <span>导入导出 全部设置及收藏</span>
       <div class="box-class2">
@@ -23,13 +19,7 @@
     <div class="box-class1">
       <span>仅导入导出 收藏</span>
       <div class="box-class2">
-        <input
-          type="file"
-          id="colFilechangeInput"
-          class="file-btn"
-          accept=".json"
-          @change="filechange"
-        />
+        <input type="file" id="colFilechangeInput" class="file-btn" accept=".json" @change="filechange" />
         <el-button type="primary" for="btn_file" @click="inputColList">
           导入
         </el-button>
@@ -47,7 +37,7 @@ import $ from "jquery";
 var keys = ["collects", "rowNum"];
 function getStorage(key) {
   return new Promise((resolve) => {
-    chrome.storage.local.get([key], (result) => {
+    window.chrome.storage.local.get([key], (result) => {
       resolve(String(result[key]));
     });
   });
@@ -75,13 +65,15 @@ export default {
   methods: {
     outputColList() {
       //从浏览器获取"collects"列表
-      chrome.storage.local.get(["collects"], (result) => {
+      window.chrome.storage.local.get(["collects"], (result) => {
         if (result["collects"] != null) {
           var FileSaver = require("file-saver");
           var blob = new Blob([result["collects"]], {
             type: "text/plain;charset=utf-8",
           });
-          FileSaver.saveAs(blob, "collects.json");
+          var date = new Date();
+          var nowTime = date.getFullYear() + "" + (date.getMonth() + 1) + "" + date.getDate() + "_" + date.getHours() + "" + date.getMinutes() + "" + date.getSeconds();
+          FileSaver.saveAs(blob, "collects_" + nowTime + ".json");
         }
       });
 
@@ -120,7 +112,7 @@ export default {
           }
 
           //读取成功
-          chrome.storage.local.set({ collects: collectList }, () => {
+          window.chrome.storage.local.set({ collects: collectList }, () => {
             console.log("collectList 读取成功！");
             $("#isSuccess").val("true 收藏列表读取成功！").focus().blur();
           });
@@ -164,11 +156,13 @@ export default {
   box-shadow: 0px 3px 10px #0e6eb8;
   font-size: 1.6em;
 }
+
 .box-class2 {
   margin: 20px 0px;
   display: flex;
   justify-content: center;
 }
+
 .file-btn {
   display: none;
   outline: none;

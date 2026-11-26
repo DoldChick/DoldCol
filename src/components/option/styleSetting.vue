@@ -5,44 +5,43 @@
     </div>
     <div style="text-align: center">
       <span>列数：</span>
-      <el-input-number
-        v-model="rowNum"
-        @change="rowNumChange"
-        :min="1"
-        :max="5"
-        label="描述文字"
-      ></el-input-number>
+      <el-input-number v-model="rowNum" @change="rowNumChange" :min="1" :max="5" label="描述文字"></el-input-number>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: "app",
-  data() {
-    return {
-      rowNum: 2,
-      a: "test",
-    };
-  },
-  created() {
-    chrome.storage.local.get(["rowNum"], (result) => {
-      if (result.rowNum != null) {
-        this.rowNum = JSON.parse(result.rowNum);
-      }
-      // console.log("读取rowNum");
-    });
-  },
-  methods: {
-    rowNumChange(value) {
-      chrome.storage.local.set({ rowNum: JSON.stringify(this.rowNum) }, () => {
-        // console.log("rowNum 保存成功！");
-      });
-      this.$emit("refleshShow");
-    },
-  },
-};
+<script setup>
+import { ref, onMounted, defineEmits } from 'vue'
+
+const emit = defineEmits(['refleshShow'])
+
+const rowNum = ref(2)
+
+/**
+ * 初始化组件时，从chrome.storage.local中获取rowNum的值
+ * @returns {void}
+ */
+onMounted(() => {
+  window.chrome.storage.local.get(['rowNum'], (result) => {
+    if (result.rowNum != null) {
+      rowNum.value = JSON.parse(result.rowNum)
+    }
+  })
+})
+
+// 方法
+
+/**
+ * 处理行数变化事件
+ * @returns {void}
+ */
+const rowNumChange = () => {
+  window.chrome.storage.local.set({ rowNum: JSON.stringify(rowNum.value) }, () => {
+    // console.log("rowNum 保存成功！");
+  })
+  emit('refleshShow')
+}
 </script>
 
-<style>
-</style>
+
+<style></style>

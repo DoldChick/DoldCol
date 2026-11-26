@@ -1,37 +1,45 @@
-import Vue from 'vue'
-import Router from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 
-Vue.use(Router)
+// 引入组件
+import mainPage from '../components/option/mainPage.vue'
+import styleSetting from '../components/option/styleSetting.vue'
+import collectList from '../components/option/collectList.vue'
+import lastDeleteList from '../components/option/lastDeleteList.vue'
 
-export default new Router(
+const routes = [
   {
-    mode: 'hash',
-    routes: [
-      {
-        path: '/',
-        redirect: 'mainpage'
-      },
-      {
-        meta: {},
-        path: '/mainpage',
-        name: 'mainpage',
-        component: () => import('../components/option/mainPage.vue')
-      }, {
-        meta: {},
-        path: '/stylesetting',
-        name: 'stylesetting',
-        component: () => import('../components/option/styleSetting.vue')
-      }, {
-        meta: {},
-        path: '/collectlist',
-        name: 'collectlist',
-        component: () => import('../components/option/collectList.vue')
-      }, {
-        meta: {},
-        path: '/recyblebinlist',
-        name: 'recyblebinlist',
-        component: () => import('../components/option/recybleBinList.vue')
-      }
-    ]
+    path: '/',
+    redirect: 'mainpage'
+  },
+  {
+    meta: {},
+    path: '/mainpage',
+    name: 'mainpage',
+    component: mainPage
+  },
+  {
+    meta: {},
+    path: '/stylesetting',
+    name: 'stylesetting',
+    component: styleSetting
+  },
+  {
+    meta: {},
+    path: '/collectlist',
+    name: 'collectlist',
+    component: collectList
+  },
+  {
+    meta: {},
+    path: '/lastdelete',
+    name: 'lastdelete',
+    component: lastDeleteList
   }
-)
+]
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes: routes
+})
+
+export default router

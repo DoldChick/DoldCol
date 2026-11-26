@@ -10,8 +10,8 @@ import {
     elementIcons.textContent = `
         @font-face {
             font-family: "element-icons";
-            src: url('${ window.chrome.extension.getURL("fonts/element-icons.woff")}') format('woff'),
-            url('${ window.chrome.extension.getURL("fonts/element-icons.ttf ")}') format('truetype'); /* chrome, firefox, opera, Safari, Android, iOS 4.2+*/
+            src: url('${window.chrome.extension.getURL("fonts/element-icons.woff")}') format('woff'),
+            url('${window.chrome.extension.getURL("fonts/element-icons.ttf ")}') format('truetype'); /* chrome, firefox, opera, Safari, Android, iOS 4.2+*/
         }
     `
     document.head.appendChild(elementIcons);
@@ -22,7 +22,7 @@ MessageBox.alert('这是一段内容', '标题名称', {
     callback: action => {
         Message({
             type: 'info',
-            message: `action: ${ action }`
+            message: `action: ${action}`
         });
     }
 })

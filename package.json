@@ -1,61 +1,53 @@
 {
-  "name": "vue-extension",
+  "name": "doldcol",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "npm run build-watch",
+    "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "analyze": "npm run build --report",
-    "build-watch": "vue-cli-service build-watch"
+    "build-watch": "vue-cli-service build --watch --mode development",
+    "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "connect-history-api-fallback": "^1.6.0",
-    "core-js": "^2.6.5",
-    "element-ui": "^2.15.6",
-    "jquery": "^3.6.0",
-    "vue": "^2.6.10",
-    "vue-lazyload": "^1.3.3",
-    "vue-router": "^3.2.0"
+    "@element-plus/icons-vue": "^2.3.2",
+    "core-js": "^3.8.3",
+    "element-plus": "^2.14.8",
+    "file-saver": "^2.0.5",
+    "jquery": "^4.1.0",
+    "sortablejs": "^1.15.7",
+    "svg-sprite-loader": "^6.0.11",
+    "vue": "^3.2.13",
+    "vue-lazyload": "^3.0.0",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "^3.7.0",
-    "@vue/cli-plugin-eslint": "^3.7.0",
-    "@vue/cli-service": "^3.7.0",
-    "babel-eslint": "^10.0.1",
-    "babel-plugin-component": "^1.1.1",
-    "copy-webpack-plugin": "^4.6.0",
-    "eslint": "^5.16.0",
-    "eslint-plugin-vue": "^5.0.0",
-    "svg-sprite-loader": "^6.0.11",
-    "vue-cli-plugin-chrome-ext": "~0.0.5",
-    "vue-template-compiler": "^2.5.21",
-    "zip-webpack-plugin": "^3.0.0"
+    "@babel/core": "^7.12.16",
+    "@babel/eslint-parser": "^7.12.16",
+    "@vue/cli-plugin-babel": "~5.0.0",
+    "@vue/cli-plugin-eslint": "~5.0.0",
+    "@vue/cli-service": "~5.0.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "eslint": "^7.32.0",
+    "eslint-plugin-vue": "^8.0.3"
   },
   "eslintConfig": {
     "root": true,
     "env": {
-      "node": true,
-      "webextensions": true
+      "node": true
     },
     "extends": [
-      "plugin:vue/essential",
+      "plugin:vue/vue3-essential",
       "eslint:recommended"
     ],
-    "rules": {
-      "no-console": "off"
-    },
     "parserOptions": {
-      "parser": "babel-eslint"
-    }
-  },
-  "postcss": {
-    "plugins": {
-      "autoprefixer": {}
-    }
+      "parser": "@babel/eslint-parser"
+    },
+    "rules": {}
   },
   "browserslist": [
     "> 1%",
-    "last 2 versions"
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
   ]
 }
